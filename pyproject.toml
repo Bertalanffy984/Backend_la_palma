@@ -1,0 +1,33 @@
+[project]
+name = "la-palma-backend"
+version = "0.1.0"
+description = "Backend de operaciones y sincronización de la finca La Palma"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.121",
+    "psycopg[binary,pool]>=3.2",
+    "pwdlib[argon2]>=0.3",
+    "pydantic-settings>=2.7",
+    "pyjwt>=2.10",
+    "pymongo>=4.10",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = [
+    "fastapi-cli>=0.0.20",
+    "httpx2",
+    "pytest>=8",
+    "ruff>=0.11",
+]
+
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["integration: requiere instancias aisladas de PostgreSQL y MongoDB"]
+
+[tool.ruff]
+line-length = 100

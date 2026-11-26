@@ -1,0 +1,23 @@
+# Credenciales y configuración privada. Solo se comparte la plantilla de la raíz.
+.env
+.env.*
+!/.env.example
+
+# Entorno virtual y caché local de uv.
+/.venv/
+/.uv-cache/
+
+# Archivos generados al ejecutar Python y las herramientas de desarrollo.
+__pycache__/
+*.py[co]
+/.pytest_cache/
+/pytest-cache-files-*/
+/.ruff_cache/
+
+# Preferencias locales del editor.
+/.vscode/
+
+# Pruebas y colección Insomnia locales, fuera de la entrega de producción.
+/tests/
+
+# uv.lock se conserva para repetir la instalación con las mismas dependencias.
