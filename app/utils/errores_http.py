@@ -33,6 +33,9 @@ _ERRORES = {
     "jornada_ya_cerrada": ErrorHTTP(
         status.HTTP_409_CONFLICT, "La jornada ya tiene una fecha de cierre."
     ),
+    "recoleccion_jornada_cerrada": ErrorHTTP(
+        status.HTTP_409_CONFLICT, "La jornada está cerrada y su recolección ya no se puede modificar."
+    ),
     "cierre_antes_del_inicio": ErrorHTTP(
         status.HTTP_422_UNPROCESSABLE_CONTENT,
         "La fecha de cierre debe ser igual o posterior al inicio.",

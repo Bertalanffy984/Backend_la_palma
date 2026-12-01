@@ -55,6 +55,19 @@ def bloquear_jornada(conexion: Conexion, jornada_id: int) -> Fila | None:
     ).fetchone()
 
 
+def bloquear_jornada_por_participacion(conexion: Conexion, participacion_id: int) -> Fila | None:
+    return conexion.execute(
+        """
+        SELECT j.id, j.fecha_inicio, j.fecha_fin, j.precio_pagar_kg
+        FROM cafetero.jornada_recoleccion AS j
+        JOIN cafetero.trabajador_participar_jornada AS p ON p.fk_jornada = j.id
+        WHERE p.id = %s
+        FOR UPDATE OF j
+        """,
+        (participacion_id,),
+    ).fetchone()
+
+
 def actualizar_cierre(conexion: Conexion, jornada_id: int, fecha_fin: date) -> Fila:
     fila = conexion.execute(
         """

@@ -96,3 +96,13 @@ def inactivar_pesaje(
         "CALL cafetero.inactivar_pesaje(%s::integer, %s::timestamp, %s::integer)",
         (participacion_id, fecha, encargado_id),
     )
+
+
+def reactivar_pesaje(
+    conexion: Conexion, participacion_id: int, fecha: datetime, encargado_id: int
+) -> Pesaje:
+    conexion.execute(
+        "CALL cafetero.reactivar_pesaje(%s::integer, %s::timestamp, %s::integer)",
+        (participacion_id, fecha, encargado_id),
+    )
+    return obtener_pesaje(conexion, participacion_id, fecha)

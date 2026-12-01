@@ -46,10 +46,18 @@ class MongoSettings(EnvironmentSettings):
     mongo_collection: str = Field(default="resumenes_jornada", min_length=1)
 
 
-class SyncSettings(PostgresSettings, MongoSettings):
-    mongo_uri: SecretStr = Field(min_length=1)
+class WorkerSettings(MongoSettings):
+    mongo_uri: SecretStr | None = Field(default=None, min_length=1)
     sync_poll_seconds: float = Field(default=2.0, gt=0)
     sync_lease_seconds: int = Field(default=30, ge=10, le=600)
+
+
+class SyncSettings(PostgresSettings, WorkerSettings):
+    mongo_uri: SecretStr = Field(min_length=1)
+
+
+class ApiSyncSettings(WorkerSettings):
+    sync_in_api: bool = True
 
 
 class AdminPostgresSettings(EnvironmentSettings):

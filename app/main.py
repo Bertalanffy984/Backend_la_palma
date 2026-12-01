@@ -8,7 +8,7 @@ from fastapi.exceptions import RequestValidationError
 from psycopg import Error
 from pydantic import ValidationError
 
-from app.config import Settings
+from app.config import ApiSyncSettings, Settings
 from app.database.postgres import postgres_pool
 from app.models.errores import ErrorOperacion
 from app.routers import (
@@ -29,20 +29,30 @@ from app.routers import (
     veredas,
 )
 from app.utils.errores_http import error_http, responder_error_operacion
+from app.worker import sincronizacion_en_api
 
 logger = logging.getLogger(__name__)
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, sync_settings: ApiSyncSettings | None = None
+) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
             app.state.settings = settings or Settings()
         except ValidationError:
             raise RuntimeError("Configura POSTGRES_DSN y JWT_SECRET en .env.") from None
+        configuracion_sync = sync_settings
+        if settings is None and configuracion_sync is None:
+            try:
+                configuracion_sync = ApiSyncSettings()
+            except ValidationError:
+                logger.error("La configuración de sincronización en .env no es válida")
         with postgres_pool(app.state.settings) as pool:
             app.state.postgres = pool
-            yield
+            async with sincronizacion_en_api(pool, configuracion_sync):
+                yield
 
     app = FastAPI(title="La Palma", lifespan=lifespan)
     app.include_router(auth.router)

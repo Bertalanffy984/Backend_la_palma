@@ -23,7 +23,7 @@ uv run python -m app.cli_mongo
 
 El validador admite los resúmenes anteriores sin `revision` y las marcas de eliminación.
 
-Con `POSTGRES_ADMIN_DSN` configurado en `.env` o en la terminal, crea la primera cuenta administradora una vez. El comando pide la contraseña de la aplicación en la terminal.
+Para crear la primera cuenta administradora, configura `POSTGRES_ADMIN_DSN` con el rol de PostgreSQL `admin_palma` en `.env` o en la terminal. El comando pide la contraseña para `/auth/login`, que se configura por separado de la contraseña de PostgreSQL.
 
 ```powershell
 uv run python -m app.cli_cuentas admin_palma --rol administrador
@@ -35,7 +35,7 @@ Arranca la API desde la raíz del proyecto:
 uv run fastapi dev --reload
 ```
 
-Para publicar resúmenes en MongoDB, arranca el proceso de sincronización en otra terminal:
+La API procesa la cola de resúmenes en segundo plano cuando `MONGO_URI` está configurada. Para ejecutar el proceso por separado, configura `SYNC_IN_API=false` en `.env` y arráncalo en otra terminal.
 
 ```powershell
 uv run python -m app.worker
@@ -52,11 +52,12 @@ Los contratos de la API están en `/docs`. Inicia sesión en `POST /auth/login` 
 | `/municipios`, `/veredas` | Registro, consulta, edición y eliminación de ubicaciones |
 | `/jornadas`, `/participaciones`, `/pagos` | Jornadas, recolección y pagos |
 | `PATCH /jornadas/{id}/cierre` | Cerrar una jornada con `fecha_fin` en formato `AAAA-MM-DD` |
+| `POST /participaciones/{id}/pesajes/{fecha_hora_pesaje}/reactivar` | Restaurar un pesaje inactivo de una jornada abierta |
 | `/compradoras`, `/precios` | Compradoras y tarifas históricas por fecha |
 | `/ventas`, `/reportes/ventas` | Registro, consulta y reporte de ventas |
 | `GET /jornadas/{id}/sincronizacion` | Cuenta autenticada |
 
-Las rutas operativas y los reportes se reservan a cuentas de encargados. Se pueden liquidar kilos pendientes después del cierre de una jornada. Repetir el cierre con la misma fecha devuelve la jornada existente y conserva su revisión de sincronización.
+Las rutas operativas y los reportes se reservan a cuentas de encargados. Con la jornada abierta se pueden inscribir trabajadores y registrar, corregir, inactivar o reactivar pesajes. Después del cierre se pueden liquidar los kilos que sigan por liquidar y confirmar pagos pendientes. Repetir el cierre con la misma fecha devuelve la jornada existente y conserva su revisión de sincronización.
 
 Los encargados gestionan municipios y veredas con `GET`, `POST`, `PATCH` y `DELETE`. PostgreSQL protege las relaciones existentes. La API devuelve `409` al intentar borrar un municipio con veredas o una vereda con trabajadores.
 
@@ -96,7 +97,7 @@ uv sync --locked --no-dev
 uv run --locked --no-dev uvicorn app.main:app
 ```
 
-Arranca el proceso de sincronización en otra terminal con `uv run --locked --no-dev python -m app.worker`.
+Si configuraste `SYNC_IN_API=false`, arranca el proceso de sincronización con `uv run --locked --no-dev python -m app.worker`.
 
 ## Pruebas
 

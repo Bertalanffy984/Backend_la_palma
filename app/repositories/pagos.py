@@ -19,7 +19,11 @@ def listar_pagos(conexion: Conexion, jornada_id: int, limite: int, offset: int) 
 
 
 def liquidar_jornada(conexion: Conexion, jornada_id: int) -> None:
-    conexion.execute("CALL cafetero.liquidar_jornada(%s::integer)", (jornada_id,))
+    estado = conexion.execute(
+        "SELECT cafetero.jornada_por_liquidar(%s::integer) AS pendiente", (jornada_id,)
+    ).fetchone()
+    if estado and estado["pendiente"]:
+        conexion.execute("CALL cafetero.liquidar_jornada(%s::integer)", (jornada_id,))
 
 
 def confirmar_pago(

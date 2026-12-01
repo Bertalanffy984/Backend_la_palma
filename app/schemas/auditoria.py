@@ -20,6 +20,7 @@ class PesajeAuditado(BaseModel):
     activo_nuevo: bool | None
     fk_encargado: int
     fecha_cambio: datetime
+    nombre_encargado: str | None = None
 
 
 class PaginaPesajesAuditados(BaseModel):

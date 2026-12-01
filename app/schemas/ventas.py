@@ -24,6 +24,7 @@ class VentaRespuesta(BaseModel):
     id: int
     fk_jornada: int
     fk_encargado: int
+    nombre_encargado: str | None = None
     fk_precio: int
     fk_compradora: int
     nombre_compradora: str

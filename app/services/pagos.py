@@ -6,6 +6,7 @@ from app.database.postgres import Conexion, Fila
 from app.models.errores import ErrorOperacion
 from app.models.pagos import ResultadoConfirmacion
 from app.repositories import pagos as repositorio
+from app.repositories.jornadas import bloquear_jornada
 from app.services.jornadas import obtener_jornada
 
 
@@ -15,6 +16,8 @@ def listar_pagos(conexion: Conexion, jornada_id: int, limite: int, offset: int) 
 
 
 def liquidar_jornada(conexion: Conexion, jornada_id: int) -> None:
+    if bloquear_jornada(conexion, jornada_id) is None:
+        raise ErrorOperacion("recurso_no_encontrado")
     try:
         repositorio.liquidar_jornada(conexion, jornada_id)
     except NoDataFound as exc:

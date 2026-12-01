@@ -69,3 +69,13 @@ def inactivar_pesaje(
     participacion_id: IdRuta, fecha_hora_pesaje: datetime, encargado: EncargadoId, conexion: Sesion
 ) -> None:
     servicio.inactivar_pesaje(conexion, participacion_id, fecha_hora_pesaje, encargado)
+
+
+@router.post(
+    "/participaciones/{participacion_id}/pesajes/{fecha_hora_pesaje}/reactivar",
+    response_model=PesajeRespuesta,
+)
+def reactivar_pesaje(
+    participacion_id: IdRuta, fecha_hora_pesaje: datetime, encargado: EncargadoId, conexion: Sesion
+):
+    return servicio.reactivar_pesaje(conexion, participacion_id, fecha_hora_pesaje, encargado)

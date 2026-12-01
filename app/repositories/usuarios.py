@@ -1,5 +1,17 @@
 from app.database.postgres import Conexion, Fila
 
+PERFILES_ENCARGADOS = """
+    SELECT id, concat_ws(' ', nombre_1, NULLIF(nombre_2, ''), apellido_1, NULLIF(apellido_2, ''))
+               AS nombre_encargado
+    FROM (
+        SELECT fk_encargado AS id, nombre_1, nombre_2, apellido_1, apellido_2
+        FROM cafetero.v_usuarios_encargados
+        UNION
+        SELECT id, nombre_1, nombre_2, apellido_1, apellido_2
+        FROM cafetero.v_encargados_disponibles
+    ) AS perfiles
+"""
+
 
 def listar_usuarios(conexion: Conexion, limite: int, offset: int) -> list[Fila]:
     return conexion.execute(

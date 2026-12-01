@@ -3,6 +3,7 @@ from typing import Any
 from psycopg import Connection, sql
 
 from app.models.auditoria import FiltrosPesaje, RegistroPesaje
+from app.repositories.usuarios import PERFILES_ENCARGADOS
 
 
 def buscar_pesajes(
@@ -23,15 +24,16 @@ def buscar_pesajes(
     where = sql.SQL("WHERE ") + sql.SQL(" AND ").join(condiciones) if condiciones else sql.SQL("")
     consulta = sql.SQL(
         """
-        SELECT id, operacion, fk_participacion, id_jornada, fecha_hora_pesaje,
+        SELECT historial.id, operacion, fk_participacion, id_jornada, fecha_hora_pesaje,
                kg_anteriores, kg_nuevos, cobrado_anterior, cobrado_nuevo,
-               activo_anterior, activo_nuevo, fk_encargado, fecha_cambio
-        FROM cafetero.v_auditoria_pesajes
+               activo_anterior, activo_nuevo, fk_encargado, fecha_cambio, perfiles.nombre_encargado
+        FROM cafetero.v_auditoria_pesajes AS historial
+        LEFT JOIN ({}) AS perfiles ON perfiles.id = historial.fk_encargado
         {}
-        ORDER BY fecha_cambio DESC, id DESC
+        ORDER BY fecha_cambio DESC, historial.id DESC
         LIMIT %s OFFSET %s
         """
-    ).format(where)
+    ).format(sql.SQL(PERFILES_ENCARGADOS), where)
     valores.extend((filtros.por_pagina + 1, (filtros.pagina - 1) * filtros.por_pagina))
     filas = conexion.execute(consulta, valores).fetchall()
     return [RegistroPesaje(**fila) for fila in filas]

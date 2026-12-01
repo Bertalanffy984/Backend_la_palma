@@ -30,3 +30,4 @@ class ResumenJornada(BaseModel):
     precio_pagar_kg: Decimal
     participantes: list[ParticipanteResumen]
     totales: TotalesJornada
+    puede_liquidar: bool
